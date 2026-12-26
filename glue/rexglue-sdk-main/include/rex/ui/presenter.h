@@ -256,6 +256,8 @@ class Presenter {
    public:
     enum class Effect {
       kBilinear,
+      // CRT phosphor grains over the picture (LibertyRecompAndroid: "CRT 보정").
+      kCrt,
 #if defined(REX_HAS_FIDELITYFX_FSR1)
       kCas,
       // AMD FidelityFX Super Resolution upsampling, Contrast Adaptive
@@ -478,6 +480,7 @@ class Presenter {
   enum class GuestOutputPaintEffect {
     kBilinear,
     kBilinearDither,
+    kCrt,
 #if defined(REX_HAS_FIDELITYFX_FSR1)
     kCasSharpen,
     kCasSharpenDither,
@@ -497,6 +500,7 @@ class Presenter {
       // Dithering is never performed in intermediate passes because it may be
       // interpreted as features by the subsequent passes.
       case GuestOutputPaintEffect::kBilinearDither:
+      case GuestOutputPaintEffect::kCrt:
 #if defined(REX_HAS_FIDELITYFX_FSR1)
       case GuestOutputPaintEffect::kCasSharpenDither:
       case GuestOutputPaintEffect::kCasResampleDither:

@@ -107,6 +107,8 @@ public class LibertyActivity extends SDLActivity {
     static final String EXTRA_HALF_DRAW_DISTANCE = "perf_half_draw_distance";
     /** Launcher "Performance test settings": GPU held at its highest clock. */
     static final String EXTRA_GPU_TURBO = "perf_gpu_turbo";
+    /** CRT phosphor-grain filter drawn by the presenter ("CRT 보정"). */
+    static final String EXTRA_CRT = "perf_crt";
     /** Launcher "Performance test settings": Android's sustained performance mode. */
     static final String EXTRA_SUSTAINED = "perf_sustained";
     /** Launcher "Performance test settings": draw distance follows thermal headroom. */
@@ -261,6 +263,8 @@ public class LibertyActivity extends SDLActivity {
         arguments.add("--gta4_native_shadow_interval=" + (shadowsOff ? 0 : 1));
         arguments.removeIf(a -> a.startsWith("--android_gpu_turbo"));
         arguments.add("--android_gpu_turbo=" + intent.getBooleanExtra(EXTRA_GPU_TURBO, false));
+        arguments.removeIf(a -> a.startsWith("--present_effect"));
+        if (intent.getBooleanExtra(EXTRA_CRT, false)) arguments.add("--present_effect=crt");
         // Only adds: safe mode can also come from args.txt (scripts/regress.sh --safe).
         if (intent.getBooleanExtra(EXTRA_SAFE_MODE, false)) arguments.add("--gta4_safe_mode=true");
         arguments.removeIf(a -> a.startsWith("--android_thermal_guard"));

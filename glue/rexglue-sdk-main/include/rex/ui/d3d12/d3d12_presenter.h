@@ -147,6 +147,7 @@ class D3D12Presenter final : public Presenter {
     switch (effect) {
       case GuestOutputPaintEffect::kBilinear:
       case GuestOutputPaintEffect::kBilinearDither:
+      case GuestOutputPaintEffect::kCrt:  // no D3D12 CRT shader: drawn as bilinear
         return kGuestOutputPaintRootSignatureIndexBilinear;
 #if defined(REX_HAS_FIDELITYFX_FSR1)
       case GuestOutputPaintEffect::kCasSharpen:

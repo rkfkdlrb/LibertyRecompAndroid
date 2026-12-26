@@ -161,6 +161,7 @@ float LinearToSRGB(float value) {
 namespace shaders {
 #include "../shaders/vulkan_spirv/guest_output_bilinear_dither_ps.h"
 #include "../shaders/vulkan_spirv/guest_output_bilinear_ps.h"
+#include "../shaders/vulkan_spirv/guest_output_crt_ps.h"
 #if defined(REX_HAS_FIDELITYFX_FSR1)
 #include "../shaders/vulkan_spirv/guest_output_ffx_cas_resample_dither_ps.h"
 #include "../shaders/vulkan_spirv/guest_output_ffx_cas_resample_ps.h"
@@ -3348,6 +3349,11 @@ bool VulkanPresenter::InitializeSurfaceIndependent() {
         profile_shader_name = "Liberty/HostPresent/kBilinearDither";
         shader_module_create_info.codeSize = sizeof(shaders::guest_output_bilinear_dither_ps);
         shader_module_create_info.pCode = shaders::guest_output_bilinear_dither_ps;
+        break;
+      case GuestOutputPaintEffect::kCrt:
+        profile_shader_name = "Liberty/HostPresent/kCrt";
+        shader_module_create_info.codeSize = sizeof(shaders::guest_output_crt_ps);
+        shader_module_create_info.pCode = shaders::guest_output_crt_ps;
         break;
 #if defined(REX_HAS_FIDELITYFX_FSR1)
       case GuestOutputPaintEffect::kCasSharpen:

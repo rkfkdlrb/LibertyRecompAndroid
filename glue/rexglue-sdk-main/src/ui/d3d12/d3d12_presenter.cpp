@@ -1358,6 +1358,7 @@ bool D3D12Presenter::InitializeSurfaceIndependent() {
         guest_output_paint_pipeline_desc.PS.BytecodeLength =
             sizeof(shaders::guest_output_bilinear_ps);
         break;
+      case GuestOutputPaintEffect::kCrt:  // no D3D12 CRT shader: drawn as bilinear
       case GuestOutputPaintEffect::kBilinearDither:
         guest_output_paint_pipeline_desc.PS.pShaderBytecode =
             shaders::guest_output_bilinear_dither_ps;

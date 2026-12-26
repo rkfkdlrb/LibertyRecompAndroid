@@ -616,7 +616,8 @@ Presenter::PaintResult MetalPresenter::PaintAndPresentImpl(bool execute_ui_drawe
       };
       switch (flow.effects[i]) {
         case GuestOutputPaintEffect::kBilinear:
-        case GuestOutputPaintEffect::kBilinearDither: {
+        case GuestOutputPaintEffect::kBilinearDither:
+        case GuestOutputPaintEffect::kCrt: {
           BilinearConstants constants{}; constants.Initialize(flow,i); return draw(constants);
         }
         case GuestOutputPaintEffect::kCasSharpen:

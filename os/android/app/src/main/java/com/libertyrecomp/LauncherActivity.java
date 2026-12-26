@@ -1032,6 +1032,7 @@ public class LauncherActivity extends Activity {
     private static final String PERF_SHADOWS_OFF = "sun_shadows_off";
     private static final String PERF_HALF_DRAW_DISTANCE = "half_draw_distance";
     private static final String PERF_GPU_TURBO = "gpu_turbo";
+    private static final String PERF_CRT = "crt_filter";
     private static final String PERF_SUSTAINED = "sustained_performance";
     private static final String PERF_THERMAL_GUARD = "thermal_guard";
     private static final String PERF_SAFE_MODE = "safe_mode";
@@ -1073,6 +1074,11 @@ public class LauncherActivity extends Activity {
                 "Nothing casts a sun shadow; the shadow map is not drawn.",
                 perf.getBoolean(PERF_SHADOWS_OFF, false));
         panel.addView(shadows, matchWrap(dp(4)));
+        android.widget.CheckBox crt = styledCheck("CRT 보정 (720p)",
+                "Phosphor grains over the picture, one per 2x2 pixels of the 720p image "
+                        + "(3 px on a 1080p screen). The same filter as the other LL builds.",
+                perf.getBoolean(PERF_CRT, false));
+        panel.addView(crt, matchWrap(dp(4)));
         android.widget.CheckBox turbo = styledCheck("GPU turbo",
                 "Keeps the Adreno GPU at its highest clock. More heat and battery use.",
                 perf.getBoolean(PERF_GPU_TURBO, false));
@@ -1123,6 +1129,7 @@ public class LauncherActivity extends Activity {
                     .putBoolean(PERF_HALF_DRAW_DISTANCE, drawDistance.isChecked())
                     .putBoolean(PERF_SHADOWS_OFF, shadows.isChecked())
                     .putBoolean(PERF_GPU_TURBO, turbo.isChecked())
+                    .putBoolean(PERF_CRT, crt.isChecked())
                     .putBoolean(PERF_SUSTAINED, sustained.isChecked())
                     .putBoolean(PERF_THERMAL_GUARD, thermalGuard.isChecked())
                     .putBoolean(PERF_SAFE_MODE, safeMode.isChecked())
@@ -1220,6 +1227,7 @@ public class LauncherActivity extends Activity {
                 intent.putExtra(LibertyActivity.EXTRA_HALF_DRAW_DISTANCE,
                         perf.getBoolean(PERF_HALF_DRAW_DISTANCE, false));
                 intent.putExtra(LibertyActivity.EXTRA_GPU_TURBO, perf.getBoolean(PERF_GPU_TURBO, false));
+                intent.putExtra(LibertyActivity.EXTRA_CRT, perf.getBoolean(PERF_CRT, false));
                 intent.putExtra(LibertyActivity.EXTRA_SUSTAINED, perf.getBoolean(PERF_SUSTAINED, false));
                 intent.putExtra(LibertyActivity.EXTRA_THERMAL_GUARD,
                         perf.getBoolean(PERF_THERMAL_GUARD, false));

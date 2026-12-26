@@ -45,7 +45,7 @@ REXCVAR_DEFINE_INT32(present_safe_area_y, 90, "UI/Presenter",
 #if defined(REX_HAS_FIDELITYFX_FSR1)
 REXCVAR_DEFINE_STRING(present_effect, "bilinear", "UI/Presenter",
                       "Guest output effect: bilinear, cas, or FSR 1")
-    .allowed({"bilinear", "cas", "fsr"})
+    .allowed({"bilinear", "crt", "cas", "fsr"})
     .lifecycle(rex::cvar::Lifecycle::kRequiresRestart);
 
 REXCVAR_DEFINE_DOUBLE(present_cas_additional_sharpness,
@@ -74,8 +74,9 @@ REXCVAR_DEFINE_STRING(
     .allowed({"auto", "nativeaa", "quality", "balanced", "performance", "ultra_performance"})
     .lifecycle(rex::cvar::Lifecycle::kRequiresRestart);
 #else
-REXCVAR_DEFINE_STRING(present_effect, "bilinear", "UI/Presenter", "Guest output effect: bilinear")
-    .allowed({"bilinear"})
+REXCVAR_DEFINE_STRING(present_effect, "bilinear", "UI/Presenter",
+                      "Guest output effect: bilinear, crt")
+    .allowed({"bilinear", "crt"})
     .lifecycle(rex::cvar::Lifecycle::kRequiresRestart);
 #endif
 
@@ -99,6 +100,9 @@ GuestOutputPaintConfig::Effect ParsePresentEffect(const std::string& effect_name
   std::string lowered = effect_name;
   std::transform(lowered.begin(), lowered.end(), lowered.begin(),
                  [](unsigned char c) { return char(std::tolower(c)); });
+  if (lowered == "crt") {
+    return GuestOutputPaintConfig::Effect::kCrt;
+  }
 #if defined(REX_HAS_FIDELITYFX_FSR1)
   if (lowered == "cas") {
     return GuestOutputPaintConfig::Effect::kCas;
@@ -1437,6 +1441,12 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
     assert_true(flow.effect_count < flow.effects.size());
     flow.effect_output_sizes[flow.effect_count] = std::make_pair(output_width, output_height);
     flow.effects[flow.effect_count++] = GuestOutputPaintEffect::kBilinear;
+  }
+  // The CRT filter draws the final image itself (sampling the picture bilinearly), in place of
+  // the plain bilinear copy, so it adds no pass.
+  if (config.GetEffect() == GuestOutputPaintConfig::Effect::kCrt &&
+      flow.effects[flow.effect_count - 1] == GuestOutputPaintEffect::kBilinear) {
+    flow.effects[flow.effect_count - 1] = GuestOutputPaintEffect::kCrt;
   }
 
   assert_not_zero(flow.effect_count);

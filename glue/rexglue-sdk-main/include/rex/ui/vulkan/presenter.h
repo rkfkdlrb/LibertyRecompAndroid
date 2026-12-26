@@ -357,6 +357,7 @@ class VulkanPresenter final : public Presenter {
     switch (effect) {
       case GuestOutputPaintEffect::kBilinear:
       case GuestOutputPaintEffect::kBilinearDither:
+      case GuestOutputPaintEffect::kCrt:
         return kGuestOutputPaintPipelineLayoutIndexBilinear;
 #if defined(REX_HAS_FIDELITYFX_FSR1)
       case GuestOutputPaintEffect::kCasSharpen:
