@@ -13,7 +13,9 @@ GLSLANG_URL="https://github.com/KhronosGroup/glslang/releases/download/16.6.0/gl
 # The Linux DXC asset is named after its build date; resolve it from the release.
 DXC_LINUX_URL="$(curl -fsSL ${GITHUB_TOKEN:+-H "Authorization: Bearer $GITHUB_TOKEN"} \
   https://api.github.com/repos/microsoft/DirectXShaderCompiler/releases/tags/v1.9.2609 \
-  | python3 -c 'import json,sys,re; print(next(a["browser_download_url"] for a in json.load(sys.stdin)["assets"] if re.search(r"linux.*x86_64.*\.tar\.gz$", a["name"])))' 2>/dev/null || true)"
+  | python3 -c 'import json,sys,re; print(next(a["browser_download_url"] for a in json.load(sys.stdin)["assets"] if re.search(r"^linux.*\.tar\.gz$", a["name"])))' 2>/dev/null || true)"
+# The asset's name when this was written (its date differs from the tag's): the fallback.
+[ -n "$DXC_LINUX_URL" ] || DXC_LINUX_URL="https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.9.2609/linux_dxc_2026_09_28.x86_x64.tar.gz"
 GLSLANG_LINUX_URL="https://github.com/KhronosGroup/glslang/releases/download/16.6.0/glslang-16.6.0-linux-x86_64-release.zip"
 mkdir -p "$DEST"
 cd "$DEST"
