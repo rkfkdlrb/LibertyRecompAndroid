@@ -48,6 +48,11 @@ constexpr uint32_t kRequiredTargetVersion = 0x00000805;
 constexpr uint64_t kRequiredBaseXexXxh3 = 2823947441600373906ULL;
 constexpr std::string_view kRequiredPatchSha256 =
     "480aee5e2b42707791e7571bb8407c5bb3f6c7534f07f9beb426db4cfc648fd3";
+// The same title update with the Korean patch (hospi0/gta4-x360-kr-patch v0.9): default.xexp
+// with the two-byte text code appended. The recompiled game draws Korean itself
+// (gta4_korean_text.cpp); the update is used for its data files only.
+constexpr std::string_view kKoreanPatchSha256 =
+    "b7c29750c48bdc40905c209a12ec54d9d7d7fe28911beecba60678a3b9c947a2";
 constexpr std::string_view kEmbeddedTargetXexSha256 =
     "8268fdc91f83c4288e1db8319a109e622865497d1405d9f4ca98f46830d1ff21";
 constexpr size_t kMaximumMetadataFileSize = 64_MiB;
@@ -342,7 +347,8 @@ bool ValidatePatch(const XexInfo& base, const XexInfo& patch, std::span<const ui
     error = "The selected title update does not target this base-game revision.";
     return false;
   }
-  if (HashBytes(patch_bytes) != kRequiredPatchSha256) {
+  const std::string patch_hash = HashBytes(patch_bytes);
+  if (patch_hash != kRequiredPatchSha256 && patch_hash != kKoreanPatchSha256) {
     error = "The selected XEXP is not the supported GTA IV v8 patch.";
     return false;
   }
