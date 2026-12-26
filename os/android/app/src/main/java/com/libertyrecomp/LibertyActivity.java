@@ -6,6 +6,9 @@ import android.content.pm.PackageInfo;
 import android.content.res.AssetManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.KeyEvent;
 import android.system.ErrnoException;
 import android.system.Os;
 import android.util.Log;
@@ -52,6 +55,36 @@ import java.util.Locale;
 public class LibertyActivity extends SDLActivity {
 
     private static final String TAG = "LibertyRecomp";
+
+    // Hold Select (Back) on the gamepad for two seconds to quit the game.
+    // The game runs in its own process, so ending it returns to whatever
+    // started it (the launcher or a front end such as ES-DE).
+    private static final long QUIT_HOLD_MS = 2000;
+    private final Handler mQuitHandler = new Handler(Looper.getMainLooper());
+    private boolean mQuitArmed = false;
+    private final Runnable mQuitRunnable = () -> {
+        Log.i(TAG, "Select held for " + QUIT_HOLD_MS + " ms: quitting the game");
+        finishAndRemoveTask();
+        mQuitHandler.postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 300);
+    };
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        int code = event.getKeyCode();
+        if (code == KeyEvent.KEYCODE_BUTTON_SELECT
+                || (code == KeyEvent.KEYCODE_BACK && (event.getSource() & android.view.InputDevice.SOURCE_GAMEPAD) != 0)) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                if (!mQuitArmed) {
+                    mQuitArmed = true;
+                    mQuitHandler.postDelayed(mQuitRunnable, QUIT_HOLD_MS);
+                }
+            } else if (event.getAction() == KeyEvent.ACTION_UP) {
+                mQuitArmed = false;
+                mQuitHandler.removeCallbacks(mQuitRunnable);
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
     private static final String RESOURCES = "Resources";
     private static final String RESOURCES_STAMP = ".stamp";
     private static final String DEFAULT_ARGS = "default_args.txt";
