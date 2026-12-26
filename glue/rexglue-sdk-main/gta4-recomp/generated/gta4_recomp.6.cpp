@@ -1,4 +1,8 @@
 #include "gta4_init.h"
+extern "C" bool GTA4_KrDraw(PPCContext&, uint8_t*, PPCRegister&, PPCRegister&,
+                            PPCRegister&, PPCRegister&, PPCRegister&);
+extern "C" bool GTA4_KrBindSkip(uint8_t*, PPCRegister&);
+extern "C" bool GTA4_KrWidth(PPCContext&, uint8_t*);
 
 DEFINE_REX_FUNC(sub_821E2CA0) {
 	REX_FUNC_PROLOGUE();
@@ -38862,7 +38866,8 @@ loc_821F13D4:
 	// cmplwi cr6,r9,224
 	cr6.compare<uint32_t>(ctx.r9.u32, 224, xer);
 	// blt cr6,0x821f13e8
-	if (cr6.lt) goto loc_821F13E8;
+	// Hand edit (tools/apply_korean_patches.py): Korean two-byte text.
+	goto loc_821F13E8;
 loc_821F13DC:
 	// addi r9,r9,224
 	ctx.r9.s64 = ctx.r9.s64 + 224;
@@ -40291,6 +40296,8 @@ DEFINE_REX_FUNC(sub_821F1D80) {
 
 DEFINE_REX_FUNC(sub_821F1DA8) {
 	REX_FUNC_PROLOGUE();
+	// Hand edit (tools/apply_korean_patches.py): Korean two-byte text.
+	if (GTA4_KrWidth(ctx, base)) return;
 	PPCXERRegister xer{};
 	PPCCRRegister cr6{};
 	PPCRegister temp{};
@@ -49139,6 +49146,8 @@ loc_821F5870:
 	// stw r11,80(r1)
 	REX_STORE_U32(ctx.r1.u32 + 80, ctx.r11.u32);
 loc_821F58C0:
+	// Hand edit (tools/apply_korean_patches.py): Korean two-byte text.
+	if (GTA4_KrBindSkip(base, r28)) goto loc_821F58E8;
 	// lbz r11,37(r31)
 	ctx.r11.u64 = REX_LOAD_U8(r31.u32 + 37);
 	// cmpw cr6,r26,r11
@@ -49224,6 +49233,8 @@ loc_821F5950:
 	// beq cr6,0x821f5904
 	if (cr6.eq) goto loc_821F5904;
 loc_821F595C:
+	// Hand edit (tools/apply_korean_patches.py): Korean two-byte text.
+	if (GTA4_KrDraw(ctx, base, r28, r31, r26, f30, f31)) goto loc_821F5A38;
 	// lbz r11,0(r28)
 	ctx.r11.u64 = REX_LOAD_U8(r28.u32 + 0);
 	// fmr f2,f30
