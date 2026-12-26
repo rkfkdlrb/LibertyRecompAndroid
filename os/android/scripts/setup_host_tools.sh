@@ -31,7 +31,7 @@ if [ "$NDK_HOST" = "linux-x86_64" ]; then
   if [ ! -x glslang/bin/glslangValidator ]; then
     curl -fsSL -o glslang.zip "$GLSLANG_LINUX_URL"
     unzip -q -o glslang.zip -d glslang
-    cp glslang/bin/glslang glslang/bin/glslangValidator
+    [ -e glslang/bin/glslangValidator ] || cp glslang/bin/glslang glslang/bin/glslangValidator
     chmod +x glslang/bin/*
   fi
   LD_LIBRARY_PATH="$DEST/dxc/lib" dxc/bin/dxc --version
