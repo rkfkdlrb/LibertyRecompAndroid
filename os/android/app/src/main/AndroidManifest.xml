@@ -62,6 +62,14 @@
             </intent-filter>
         </activity>
 
+        <!-- Direct start for front ends (ES-DE and the like): opens the
+             launcher with Play pressed. -->
+        <activity
+            android:name=".PlayActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay"
+            android:excludeFromRecents="true" />
+
         <!-- singleTask: relaunching over a live session would abandon the
              SurfaceView the running SDL thread still holds. The game runs in
              its own process so every Play starts it with the chosen driver
