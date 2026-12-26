@@ -65,7 +65,7 @@ export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH"
 
 # Whichever single device is attached, unless SERIAL is set.
 if [ -z "${SERIAL:-}" ]; then
-  _ready=$(adb devices 2>/dev/null | awk 'NR>1 && $2=="device" {print $1}')
+  _ready=$(adb devices 2>/dev/null | awk 'NR>1 && $2=="device" {print $1}' || true)
   if [ "$(printf '%s\n' "$_ready" | grep -c .)" = "1" ]; then
     SERIAL="$_ready"
   fi
