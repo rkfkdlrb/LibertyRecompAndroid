@@ -20,6 +20,8 @@ export NDK_VER="${NDK_VER:-29.0.14206865}"
 export ANDROID_NDK="${ANDROID_NDK:-$ANDROID_HOME/ndk/$NDK_VER}"
 export JAVA_HOME="${JAVA_HOME:-/c/Program Files/Android/Android Studio/jbr}"
 
+# Linux and macOS hosts have no cygpath; the scripts pass paths through it.
+command -v cygpath >/dev/null 2>&1 || cygpath() { printf '%s\n' "${@: -1}"; }
 case "$(uname -s)" in
   MINGW*|MSYS*|CYGWIN*) _host=windows-x86_64 ;;
   Darwin)               _host=darwin-x86_64 ;;
@@ -27,6 +29,18 @@ case "$(uname -s)" in
 esac
 export NDK_BIN="$ANDROID_NDK/toolchains/llvm/prebuilt/$_host/bin"
 export NDK_SYSROOT_LIB="$ANDROID_NDK/toolchains/llvm/prebuilt/$_host/sysroot/usr/lib/aarch64-linux-android"
+export NDK_HOST="$_host"
+# Host shader tools (setup_host_tools.sh): .exe on Windows, bare names elsewhere.
+case "$_host" in
+  windows-x86_64) export HOST_DXC="$REPO/out/host-tools/dxc/bin/x64/dxc.exe"
+                  export HOST_DXC_LIB="$REPO/out/host-tools/dxc/bin/x64"
+                  export HOST_GLSLANG="$REPO/out/host-tools/glslang/bin/glslangValidator.exe"
+                  export HOST_SPIRV_VAL="$ANDROID_NDK/shader-tools/$_host/spirv-val.exe" ;;
+  *)              export HOST_DXC="$REPO/out/host-tools/dxc/bin/dxc"
+                  export HOST_DXC_LIB="$REPO/out/host-tools/dxc/lib"
+                  export HOST_GLSLANG="$REPO/out/host-tools/glslang/bin/glslangValidator"
+                  export HOST_SPIRV_VAL="$ANDROID_NDK/shader-tools/$_host/spirv-val" ;;
+esac
 
 export BUILD_TYPE="${BUILD_TYPE:-RelWithDebInfo}"
 case "$BUILD_TYPE" in

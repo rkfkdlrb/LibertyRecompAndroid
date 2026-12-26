@@ -33,9 +33,9 @@ if [ ! -f "$BUILD_DIR/build.ninja" ] || ! grep -q -- "-fno-emulated-tls" "$BUILD
     -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
     -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
     -DREXGLUE_ENABLE_TRACY=OFF \
-    -DGTA4_NATIVE_SPIRV_VAL="$(cygpath -m "$ANDROID_NDK/shader-tools/windows-x86_64/spirv-val.exe")" \
-    -DGTA4_NATIVE_GLSLANG_VALIDATOR="$(cygpath -m "$REPO/out/host-tools/glslang/bin/glslangValidator.exe")" \
-    -DGTA4_NATIVE_DXC_LIBRARY_PATH="$(cygpath -m "$REPO/out/host-tools/dxc/bin/x64")"
+    -DGTA4_NATIVE_SPIRV_VAL="$(cygpath -m "$HOST_SPIRV_VAL")" \
+    -DGTA4_NATIVE_GLSLANG_VALIDATOR="$(cygpath -m "$HOST_GLSLANG")" \
+    -DGTA4_NATIVE_DXC_LIBRARY_PATH="$(cygpath -m "$HOST_DXC_LIB")"
 fi
 
 # Calls between unhooked recompiled functions bypass the weak sub_X aliases so
