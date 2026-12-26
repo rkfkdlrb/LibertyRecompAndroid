@@ -34,13 +34,17 @@ def materialize(repo):
             continue
         rel = row.split(b'\t', 1)[1].decode()
         link = repo / rel
-        if not link.is_file() or link.stat().st_size > 4096:
+        try:
+            if link.is_symlink() or not link.is_file() or link.stat().st_size > 4096:
+                continue
+            target = (link.parent / link.read_text(encoding='utf-8', errors='replace').strip()).resolve()
+            is_dir, is_file = target.is_dir(), target.is_file()
+        except OSError:  # a link whose "target" is file content (committed from Windows)
             continue
-        target = (link.parent / link.read_text(encoding='utf-8', errors='replace').strip()).resolve()
-        if target.is_dir():
+        if is_dir:
             link.unlink()
             shutil.copytree(target, link)
-        elif target.is_file():
+        elif is_file:
             shutil.copyfile(target, link)
         else:
             continue
