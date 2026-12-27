@@ -101,6 +101,11 @@ extern "C" bool GTA4_KrDraw(PPCContext& ctx, uint8_t* base, PPCRegister& r28, PP
   if (r26.s32 != page_id) {
     const uint32_t texture = g_page_texture[page];
     if (texture == 0) {
+      static int logged = 0;
+      if (logged < 3) {
+        ++logged;
+        REXLOG_WARN("gta4-korean: glyph {:#x} skipped: font page {} not found", cell, page);
+      }
       r28.u64 = r28.u32 + 1;  // font pages not ready: skip without advancing x
       return true;
     }
@@ -188,13 +193,26 @@ extern "C" bool GTA4_KrWidth(PPCContext& ctx, uint8_t* base) {
 // Font build: after the game has made its fonts, look up the two Korean
 // pages in the font dictionary (both call sites of the original).
 REX_HOOK_RAW(sub_821F5028) {
+  const uint32_t return_address = ctx.lr;
   __imp__sub_821F5028(ctx, base);
-  for (int page = 0; page < 2; ++page) {
-    ctx.r3.u64 = REX_LOAD_U32(kFontDictionary);
-    ctx.r4.u64 = kPageHashes[page];
-    ctx.lr = 0x821F5028;
-    sub_827A9A20(ctx, base);  // dictionary find
-    g_page_texture[page] = ctx.r3.u32;
+  // The original patch redirects only the two calls at 0x821F544C and 0x821F6290; the
+  // function is called from elsewhere too, so other calls leave the pages alone.
+  const bool font_build_site = return_address == 0x821F5450 || return_address == 0x821F6294;
+  const uint32_t dictionary = REX_LOAD_U32(kFontDictionary);
+  uint32_t found[2] = {0, 0};
+  if (dictionary != 0) {
+    for (int page = 0; page < 2; ++page) {
+      ctx.r3.u64 = dictionary;
+      ctx.r4.u64 = kPageHashes[page];
+      ctx.lr = 0x821F5028;
+      sub_827A9A20(ctx, base);  // dictionary find
+      found[page] = ctx.r3.u32;
+    }
   }
-  REXLOG_INFO("gta4-korean: font pages {:#x} {:#x}", g_page_texture[0], g_page_texture[1]);
+  if (font_build_site || (found[0] != 0 && found[1] != 0)) {
+    g_page_texture[0] = found[0];
+    g_page_texture[1] = found[1];
+  }
+  REXLOG_INFO("gta4-korean: font build from {:#x} dict {:#x}: pages {:#x} {:#x} (kept {:#x} {:#x})",
+              return_address, dictionary, found[0], found[1], g_page_texture[0], g_page_texture[1]);
 }
