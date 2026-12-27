@@ -715,6 +715,13 @@ public class LauncherActivity extends Activity {
 
     private void startInstall() {
         boolean episodesOnly = mSources[SOURCE_GAME] == null;
+        // Record the launcher's own logcat while installing (files/debug_logs/debug-DATE.log),
+        // the same recorder as "Play (Debug Log)": if the installer dies, the crash buffer and
+        // the last lines before it are kept, since logcat outlives the process.
+        File installLog = DebugLog.start(mDataRoot);
+        Log.i(TAG, "install sources: game=" + mSources[SOURCE_GAME] + " update=" + mSources[SOURCE_UPDATE]
+                + " tlad=" + mSources[SOURCE_TLAD] + " tbogt=" + mSources[SOURCE_TBOGT]
+                + " log=" + installLog);
         if (!Installer.start(mSources[SOURCE_GAME], mSources[SOURCE_UPDATE], mSources[SOURCE_TLAD],
                 mSources[SOURCE_TBOGT], mDataRoot)) {
             toast("An installation is already running.");
